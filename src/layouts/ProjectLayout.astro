@@ -7,6 +7,7 @@ import ProjectFacts from "@/components/ui/ProjectFacts.astro";
 import PaperNav from "@/components/ui/PaperNav.astro";
 import ReadingFooter from "@/components/ui/ReadingFooter.astro";
 import ProjectPullRequests from "@/components/ui/ProjectPullRequests.astro";
+import { formatBlogDate } from "@/utils/blog";
 import { ogImageVersion } from "@/utils/og";
 
 export type Props = {
@@ -21,6 +22,10 @@ const covers = import.meta.glob<{ default: ImageMetadata }>(
 );
 const cover = covers[`/public/assets/projects/${slug}/cover.webp`]?.default;
 const showCover = frontmatter.hasImage && Boolean(cover);
+const dateLabel = formatBlogDate(frontmatter.date);
+
+const proseClass =
+	"prose prose-lg reading-measure break-words text-brand-graphite prose-headings:scroll-mt-8 prose-headings:text-brand-ink prose-h2:text-3xl prose-h2:font-black prose-h3:text-2xl prose-h3:font-black prose-a:text-brand-green prose-strong:text-brand-ink prose-ul:list-disc prose-p:my-[0.75em]";
 ---
 
 <Layout
@@ -33,31 +38,48 @@ const showCover = frontmatter.hasImage && Boolean(cover);
 	ownMain
 >
 	<div
-		class="notebook-sheet notebook-sheet-plain mx-auto min-h-dvh w-full overflow-clip px-5 sm:px-8 lg:px-12">
+		class="notebook-sheet notebook-sheet-plain mx-auto min-h-dvh w-full overflow-clip px-5 sm:px-8 lg:px-12"
+	>
 		<PaperNav backHref="/projects/" label="Project navigation" />
 		<main id="main-content" tabindex="-1" class="relative min-h-dvh">
-			<article class="notebook-section mx-auto max-w-5xl pt-16">
-				<header class="max-w-3xl space-y-5">
-					<div class="space-y-3">
+			<article class="notebook-section reading-frame mx-auto pt-16">
+				<div
+					class="grid gap-y-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-x-8"
+				>
+					<header
+						class:list={[
+							"reading-measure space-y-5 lg:col-start-1 lg:row-start-1",
+							showCover && "lg:col-span-2",
+						]}
+					>
 						<h1
-							class="text-pretty text-5xl font-black leading-[0.98] text-brand-ink sm:text-6xl">
+							class="text-balance text-4xl font-black leading-tight text-brand-ink sm:text-6xl"
+						>
 							{frontmatter.title}
 						</h1>
-					</div>
-					<p
-						class="max-w-[64ch] break-words text-base leading-relaxed text-brand-graphite sm:text-lg">
-						{frontmatter.description}
-					</p>
-				</header>
+						<p
+							class="max-w-[64ch] break-words text-base leading-relaxed text-brand-graphite sm:text-lg"
+						>
+							{frontmatter.description}
+						</p>
+						<div
+							class="flex flex-wrap items-center gap-3 text-xs font-black uppercase tracking-normal text-brand-graphite"
+						>
+							<time datetime={frontmatter.date.toISOString()}>
+								{dateLabel}
+							</time>
+							<span aria-hidden="true">/</span>
+							<span>{frontmatter.type}</span>
+						</div>
+					</header>
 
-				{
-					showCover ? (
-						<div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
-							<div class="camera-print min-w-0">
+					{
+						showCover && cover && (
+							<div class="camera-print lg:col-span-2 lg:row-start-2">
 								<span class="camera-pin" aria-hidden="true" />
 								<Image
 									src={cover}
-									alt={frontmatter.title}
+									alt={`${frontmatter.title} project cover`}
 									loading="eager"
 									width={1600}
 									height={800}
@@ -65,32 +87,78 @@ const showCover = frontmatter.hasImage && Boolean(cover);
 								/>
 								<p class="camera-caption">project cover</p>
 							</div>
-							<aside class="sticky-note self-start p-4 lg:sticky lg:top-8">
-								<div class="relative z-[1] flex flex-col gap-4">
-									<ProjectFacts frontmatter={frontmatter} />
-								</div>
-							</aside>
+						)
+					}
+
+					<aside
+						aria-label="Project facts"
+						class:list={[
+							"project-facts-rail hidden lg:sticky lg:top-16 lg:col-start-2 lg:block lg:self-start",
+							showCover
+								? "lg:row-start-3"
+								: "lg:row-start-1 lg:row-span-2",
+						]}
+					>
+						<div
+							class:list={[
+								"sticky-note project-facts-note p-4",
+								showCover ? "lg:mt-1" : "lg:mt-2",
+							]}
+						>
+							<ProjectFacts frontmatter={frontmatter} />
 						</div>
-					) : (
-						<div class="sticky-note mt-8 w-full p-4 sm:w-fit sm:max-w-full">
-							<div class="relative z-[1] grid gap-4 sm:grid-cols-[auto_1fr]">
+					</aside>
+
+					<div
+						class:list={[
+							"min-w-0 lg:col-start-1",
+							showCover ? "lg:row-start-3" : "lg:row-start-2",
+						]}
+					>
+						<div class="mb-8 w-full lg:hidden">
+							<div class="sticky-note project-facts-note p-3">
 								<ProjectFacts frontmatter={frontmatter} />
 							</div>
 						</div>
-					)
-				}
 
-				<section
-					class="prose prose-lg reading-measure relative mt-8 break-words text-brand-graphite prose-headings:text-brand-ink prose-a:text-brand-green prose-strong:text-brand-ink prose-ul:list-disc prose-p:my-[0.75em]">
-					<slot />
-				</section>
+						<section class={proseClass}>
+							<slot />
+						</section>
 
-				{frontmatter.repo && (
-					<ProjectPullRequests repo={frontmatter.repo} />
-				)}
+						{
+							frontmatter.repo && (
+								<div class="reading-measure">
+									<ProjectPullRequests repo={frontmatter.repo} />
+								</div>
+							)
+						}
+					</div>
+				</div>
 			</article>
 		</main>
 
 		<ReadingFooter />
 	</div>
 </Layout>
+
+<style>
+	.project-facts-note {
+		--note-paper: #f6f2a0;
+		--scrap-tilt: 0deg;
+	}
+
+	/* On very short desktop windows the rail scrolls with the page instead of
+	   clipping a long stack against the viewport bottom. */
+	@media (min-width: 64rem) and (max-height: 30rem) {
+		.project-facts-rail {
+			position: static;
+		}
+	}
+
+	@media (min-width: 64rem) and (min-height: 30.01rem) {
+		.project-facts-rail .project-facts-note {
+			max-height: calc(100dvh - 5.5rem);
+			overflow-y: auto;
+		}
+	}
+</style>

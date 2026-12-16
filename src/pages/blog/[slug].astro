@@ -65,19 +65,19 @@ const ogImage = `/blog/${entry.id}/og.png?v=${ogVersion}`;
 		<PaperNav backHref="/blog/" label="Blog navigation" />
 
 		<main id="main-content" tabindex="-1" class="relative min-h-dvh">
-			<article class="notebook-section mx-auto max-w-5xl pt-16">
+			<article class="notebook-section reading-frame mx-auto pt-16">
 				<BlogBanner entry={entry} />
 
 				<div
 					class:list={[
-						"lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-x-8 xl:grid-cols-[11rem_minmax(0,1fr)]",
+						"lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-x-8",
 						hasBanner && "mt-8",
 					]}>
 					<div class="min-w-0 lg:col-start-2">
 						<header class:list={["mb-8 pb-6", hasBanner && "soft-divider"]}>
-							<div class="max-w-3xl space-y-5">
+							<div class="space-y-5">
 								<h1
-									class="text-pretty text-4xl font-black leading-tight text-brand-ink sm:text-6xl">
+									class="text-balance text-4xl font-black leading-tight text-brand-ink sm:text-6xl">
 									{entry.data.title}
 								</h1>
 								<p
@@ -107,7 +107,7 @@ const ogImage = `/blog/${entry.id}/og.png?v=${ogVersion}`;
 					</div>
 					{
 						tocHeadings.length > 0 && (
-							<aside class="hidden lg:sticky lg:top-16 lg:col-start-1 lg:row-start-1 lg:block lg:self-start lg:pl-16 xl:pl-0">
+							<aside class="hidden lg:sticky lg:top-16 lg:col-start-1 lg:row-start-1 lg:block lg:self-start">
 								<nav
 									aria-label="Table of contents"
 									class="border-l border-brand-green/25 pl-4">

@@ -23,13 +23,57 @@ const newTabLinks = {
     },
 };
 
+/** Wraps tables so wide content scrolls inside the reading measure. */
+const wrapTables = {
+    name: 'wrap-tables',
+    element: {
+        filter: ['table'],
+        /**
+         * @param {import('hast').Element} node
+         * @param {import('satteri').HastVisitorContext} ctx
+         */
+        visit(node, ctx) {
+            ctx.wrapNode(node, {
+                type: 'element',
+                tagName: 'div',
+                properties: { className: ['table-scroll'], tabIndex: 0 },
+                children: [],
+            });
+        },
+    },
+};
+
+/** Adds the outer container that shows the narrow-width scroll hint. */
+const wrapTableScrolls = {
+    name: 'wrap-table-scrolls',
+    element: {
+        filter: ['div'],
+        /**
+         * @param {import('hast').Element} node
+         * @param {import('satteri').HastVisitorContext} ctx
+         */
+        visit(node, ctx) {
+            const classes = node.properties?.className;
+            if (!Array.isArray(classes) || !classes.includes('table-scroll')) return;
+            ctx.wrapNode(node, {
+                type: 'element',
+                tagName: 'div',
+                properties: { className: ['table-scroll-wrap'] },
+                children: [],
+            });
+        },
+    },
+};
+
 // https://astro.build/config
 export default defineConfig({
     site: 'https://fahridanaa.my.id',
     trailingSlash: 'always',
     integrations: [mdx(), sitemap()],
     markdown: {
-        processor: satteri({ hastPlugins: [newTabLinks] }),
+        processor: satteri({
+            hastPlugins: [newTabLinks, wrapTables, wrapTableScrolls],
+        }),
     },
     prefetch: {
         prefetchAll: true,

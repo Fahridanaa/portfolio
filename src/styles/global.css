@@ -9,6 +9,11 @@
   max-width: 38rem;
 }
 
+/* Shared reading-page frame: 256px rail + 32px gutter + 608px reading column. */
+@utility reading-frame {
+  max-width: 56rem;
+}
+
 @theme {
   --color-brand-paper: #fbfaf2;
   --color-brand-paper-deep: #f1f4e9;
@@ -1013,6 +1018,62 @@
 .spoiler-alert {
   color: #b91c1c;
   font-weight: 700;
+}
+
+/* Prose tables scroll inside the reading column instead of clipping. */
+.table-scroll-wrap {
+  container-type: inline-size;
+  margin-block: 1.5em;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.table-scroll-wrap::after {
+  display: none;
+  margin-top: 0.45rem;
+  color: var(--graphite);
+  content: "Scroll table sideways →";
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+@container (max-width: 33.99rem) {
+  .table-scroll-wrap::after {
+    display: block;
+  }
+}
+
+.table-scroll > table {
+  min-width: 34rem;
+  margin-block: 0;
+}
+
+.prose :not(pre) > code {
+  padding: 0.12em 0.34em;
+  border: 1px solid rgba(46, 92, 55, 0.14);
+  border-radius: 2px;
+  background: rgba(46, 92, 55, 0.08);
+  color: var(--ink);
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+  font-size: 0.86em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
 }
 
 @layer components {

@@ -1,7 +1,7 @@
 ---
 import type { ProjectMeta } from "@/models/project";
 import ProjectButton from "@/components/ui/ProjectButton.astro";
-import TechStack from "@/components/ui/TechStack.astro";
+import { techIconSvg } from "@/utils/icons";
 
 interface Props {
 	frontmatter: ProjectMeta;
@@ -10,27 +10,86 @@ interface Props {
 const { frontmatter } = Astro.props;
 const sourceLabel =
 	frontmatter.group === "open-source" ? "Repository" : "Client";
+const hasLinks = Boolean(
+	frontmatter.demo || frontmatter.sourceClient || frontmatter.sourceServer
+);
+const hasStack = frontmatter.stack.length > 0;
 ---
 
-<div>
-	<p class="sketch-label mb-2 text-xs">links</p>
-	<div class="flex flex-wrap gap-2">
-		{frontmatter.demo && (
-			<ProjectButton href={frontmatter.demo} icon="external" text="Demo" />
-		)}
-		{frontmatter.sourceClient && (
-			<ProjectButton href={frontmatter.sourceClient} icon="code" text={sourceLabel} />
-		)}
-		{frontmatter.sourceServer && (
-			<ProjectButton href={frontmatter.sourceServer} icon="code" text="API" />
-		)}
-	</div>
+<div
+	class:list={[
+		"relative z-[1] grid gap-3",
+		hasLinks &&
+			"sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-8 lg:block",
+	]}
+>
+	{
+		hasLinks && (
+			<section>
+				<p class="mb-2 font-mono text-xs font-black uppercase leading-none tracking-normal text-brand-ink">
+					links
+				</p>
+				<div class="flex flex-wrap gap-2">
+					{frontmatter.demo && (
+						<ProjectButton href={frontmatter.demo} icon="external" text="Demo" />
+					)}
+					{frontmatter.sourceClient && (
+						<ProjectButton
+							href={frontmatter.sourceClient}
+							icon="code"
+							text={sourceLabel}
+						/>
+					)}
+					{frontmatter.sourceServer && (
+						<ProjectButton
+							href={frontmatter.sourceServer}
+							icon="code"
+							text="API"
+						/>
+					)}
+				</div>
+			</section>
+		)
+	}
+
+	{
+		hasStack && (
+			<section
+				class:list={[
+					"min-w-0",
+					hasLinks &&
+						"border-t border-dashed border-brand-ink/20 pt-3 sm:border-t-0 sm:border-l sm:pl-8 sm:pt-0 lg:border-t lg:border-l-0 lg:pl-0 lg:pt-3",
+				]}
+			>
+				<p class="mb-2 font-mono text-xs font-black uppercase leading-none tracking-normal text-brand-ink">
+					stack
+				</p>
+				<ul class="grid grid-cols-1 gap-x-4 gap-y-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-1">
+					{frontmatter.stack.map((tech: string) => {
+						const icon = techIconSvg(tech);
+						return (
+							<li class="flex min-h-6 min-w-0 items-center gap-2 px-0.5">
+								{icon && (
+									<span
+										class="fact-icon flex size-4 shrink-0 items-center justify-center"
+										set:html={icon}
+									/>
+								)}
+								<span class="min-w-0 font-mono text-xs font-bold uppercase leading-none tracking-normal text-brand-ink">
+									{tech}
+								</span>
+							</li>
+						);
+					})}
+				</ul>
+			</section>
+		)
+	}
 </div>
-<div>
-	<p class="sketch-label mb-2 text-xs">stack</p>
-	<div class="flex flex-wrap gap-2">
-		{frontmatter.stack.map((tech: string) => (
-			<TechStack tech={tech} size="small" isLazy={false} />
-		))}
-	</div>
-</div>
+
+<style>
+	.fact-icon svg {
+		width: 100%;
+		height: 100%;
+	}
+</style>
