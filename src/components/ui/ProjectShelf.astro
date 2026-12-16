@@ -2,6 +2,7 @@
 import type { Project } from "@/models/project";
 import { OPEN_SOURCE_REPOS } from "@/data/open-source";
 import CompactProjectCard from "@/components/ui/CompactProjectCard.astro";
+import ContributionGraph from "@/components/ui/ContributionGraph.astro";
 import PullRequestList from "@/components/ui/PullRequestList.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
 
@@ -93,4 +94,6 @@ const labelRow =
 			</div>
 		</div>
 	</div>
+
+	<ContributionGraph />
 </section>

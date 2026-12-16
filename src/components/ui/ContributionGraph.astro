@@ -1,0 +1,485 @@
+---
+import { CONTRIBUTION_CALENDAR } from "@/data/contributions";
+import {
+	contributionDate,
+	getContributionGrid,
+	summarizeContributions,
+	type ContributionDay,
+} from "@/utils/contributions";
+
+const calendar = CONTRIBUTION_CALENDAR;
+const grid = getContributionGrid(calendar.days);
+const summary = summarizeContributions(calendar.days);
+const dayOrder = new Map(calendar.days.map((day, index) => [day.date, index]));
+const dayStaggerMs = 3;
+const githubUrl = `https://github.com/${calendar.login}`;
+const levels = [0, 1, 2, 3, 4] as const;
+const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const weekdayFullLabels = [
+	"Sunday",
+	"Monday",
+	"Tuesday",
+	"Wednesday",
+	"Thursday",
+	"Friday",
+	"Saturday",
+];
+const visibleWeekdayLabels = new Set([1, 3, 5]);
+const numberFormat = new Intl.NumberFormat("en-US");
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+	month: "short",
+	day: "numeric",
+	year: "numeric",
+	timeZone: "UTC",
+});
+const longDateFormat = new Intl.DateTimeFormat("en-US", {
+	month: "long",
+	day: "numeric",
+	year: "numeric",
+	timeZone: "UTC",
+});
+const rangeLabel = `${shortDateFormat.format(contributionDate(calendar.from))} to ${shortDateFormat.format(contributionDate(calendar.to))}`;
+const formatDay = (day: ContributionDay) => {
+	const date = longDateFormat.format(contributionDate(day.date));
+	if (day.count === 0) return `No contributions on ${date}`;
+	const count = day.count === 1 ? "1 contribution" : `${day.count} contributions`;
+	return `${count} on ${date}`;
+};
+---
+
+<section
+	aria-labelledby="contributions-title"
+	data-reveal-item="card"
+	data-contribution-card
+	class="contribution-card paper-scrap scrap-no-tape relative mt-6 px-4 py-4 sm:px-5 sm:py-5"
+>
+	<div
+		class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-dashed border-brand-ink/20 pb-3"
+	>
+		<div class="min-w-0">
+			<h3
+				id="contributions-title"
+				class="font-mono text-xs font-bold uppercase tracking-normal text-brand-green"
+			>
+				GitHub contributions
+			</h3>
+			<p class="mt-1 text-pretty text-xl font-black leading-tight text-brand-ink sm:text-2xl">
+				{numberFormat.format(calendar.total)} contributions{" "}
+				<span class="font-semibold text-brand-graphite">in the last year</span>
+			</p>
+			<p
+				class="mt-1 font-mono text-[0.68rem] font-semibold uppercase leading-relaxed tracking-normal text-brand-graphite"
+			>
+				{rangeLabel}
+			</p>
+		</div>
+		<a
+			href={githubUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="inline-flex min-h-8 shrink-0 items-center gap-1.5 self-start font-mono text-xs font-bold uppercase tracking-normal text-brand-graphite underline decoration-brand-green/35 decoration-2 underline-offset-4 transition-colors hover:text-brand-green hover:decoration-brand-green"
+		>
+			@{calendar.login} on GitHub
+			<span aria-hidden="true">↗</span>
+			<span class="sr-only">(opens in a new tab)</span>
+		</a>
+	</div>
+
+	<figure class="mt-3">
+		<figcaption class="sr-only">
+			GitHub contribution calendar from {rangeLabel}. {numberFormat.format(calendar.total)} contributions across {summary.activeDays} active days, with a longest streak of {summary.longestStreak} days. Darker green squares mean more contributions.
+		</figcaption>
+		<table class="contribution-table">
+			<colgroup>
+				<col class="contribution-label-col" />
+				<col span={grid.columns} />
+			</colgroup>
+			<thead>
+				<tr>
+					<td class="contribution-corner">
+						<span class="sr-only">Weekday</span>
+					</td>
+					{grid.months.map((month, index) => (
+						<th
+							scope="col"
+							colspan={month.span}
+							class:list={[
+								"contribution-month",
+								month.span <= 3 && "contribution-month-tight",
+								index % 2 === 0 && "contribution-month-alternate",
+							]}
+						>
+							{month.label}
+						</th>
+					))}
+				</tr>
+			</thead>
+			<tbody>
+				{grid.rows.map((cells, weekday) => (
+					<tr>
+						<th scope="row" class="contribution-weekday">
+							{visibleWeekdayLabels.has(weekday) ? (
+								<>
+									<span aria-hidden="true">{weekdayLabels[weekday]}</span>
+									<span class="sr-only">{weekdayFullLabels[weekday]}</span>
+								</>
+							) : (
+								<span class="sr-only">{weekdayFullLabels[weekday]}</span>
+							)}
+						</th>
+						{cells.map((day) =>
+							day ? (
+								<td
+									class="contribution-cell"
+									style={`--day-delay: ${(dayOrder.get(day.date) ?? 0) * dayStaggerMs}ms`}
+									data-level={day.level}
+									data-contribution-day
+									data-tooltip={formatDay(day)}
+								>
+									<span class="contribution-square" aria-hidden="true"></span>
+									<span class="sr-only">{formatDay(day)}</span>
+								</td>
+							) : (
+								<td
+									class="contribution-cell contribution-cell-empty"
+									aria-hidden="true"
+								></td>
+							),
+						)}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</figure>
+
+	<div
+		class="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-dashed border-brand-ink/20 pt-3"
+	>
+		<p class="text-xs font-semibold leading-relaxed text-brand-graphite sm:text-sm">
+			<span class="font-black text-brand-ink">{summary.activeDays}</span> active days{" "}
+			<span aria-hidden="true">·</span>{" "}
+			<span class="sr-only">and a</span>{" "}
+			<span class="font-black text-brand-ink">{summary.longestStreak}</span>-day best streak
+		</p>
+		<div class="contribution-legend-wrap">
+			<span aria-hidden="true">Less</span>
+			<span class="contribution-legend" aria-hidden="true">
+				{levels.map((level) => <span data-level={level}></span>)}
+			</span>
+			<span aria-hidden="true">More</span>
+		</div>
+	</div>
+
+	<div
+		class="contribution-tooltip"
+		data-contribution-tooltip
+		aria-hidden="true"
+		hidden
+	>
+	</div>
+</section>
+
+<style>
+	.contribution-card {
+		--contribution-gap: 1px;
+		--contribution-label: 1.05rem;
+		--contribution-0: #e0e7db;
+		--contribution-1: #c4dfab;
+		--contribution-2: #90c276;
+		--contribution-3: #558d48;
+		--contribution-4: #2e5c37;
+	}
+
+	@media (min-width: 420px) {
+		.contribution-card {
+			--contribution-gap: 1.5px;
+			--contribution-label: 1.3rem;
+		}
+	}
+
+	@media (min-width: 640px) {
+		.contribution-card {
+			--contribution-gap: 2px;
+			--contribution-label: 1.65rem;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.contribution-card {
+			--contribution-gap: 3px;
+			--contribution-label: 1.9rem;
+		}
+	}
+
+	.contribution-table {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: separate;
+		border-spacing: var(--contribution-gap) 3px;
+		margin: 0;
+	}
+
+	.contribution-label-col {
+		width: var(--contribution-label);
+	}
+
+	.contribution-table th,
+	.contribution-table td {
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+
+	.contribution-month,
+	.contribution-weekday {
+		font-family:
+			ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+			"Liberation Mono", monospace;
+		font-size: 0.58rem;
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: 0;
+		text-transform: uppercase;
+		color: var(--graphite);
+		vertical-align: middle;
+	}
+
+	.contribution-month {
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	.contribution-weekday {
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	@media (min-width: 640px) {
+		.contribution-month,
+		.contribution-weekday {
+			font-size: 0.66rem;
+		}
+	}
+
+	@media (max-width: 719px) {
+		.contribution-month-tight {
+			visibility: hidden;
+		}
+	}
+
+	/* Every-month labels collide at phone widths; keep Jan, Mar, May, and so on. */
+	@media (max-width: 359px) {
+		.contribution-month-alternate {
+			visibility: hidden;
+		}
+	}
+
+	.contribution-cell {
+		line-height: 0;
+		vertical-align: middle;
+	}
+
+	.contribution-square {
+		position: relative;
+		display: block;
+		width: 100%;
+		aspect-ratio: 1 / 1;
+		border-radius: 2px;
+		background-color: var(--contribution-0);
+		box-shadow: inset 0 0 0 1px rgba(36, 49, 42, 0.05);
+		transition:
+			transform 120ms ease,
+			box-shadow 120ms ease;
+	}
+
+	@keyframes contribution-day-in {
+		0% {
+			opacity: 0;
+			transform: scale(0.18) rotate(-18deg);
+		}
+
+		55% {
+			opacity: 1;
+			transform: scale(1.3) rotate(5deg);
+			box-shadow: 0 0 0 2px rgba(201, 239, 106, 0.9);
+		}
+
+		100% {
+			opacity: 1;
+			transform: scale(1) rotate(0deg);
+			box-shadow: inset 0 0 0 1px rgba(36, 49, 42, 0.05);
+		}
+	}
+
+	:global(html[data-reveal])
+		.contribution-card.is-in
+		.contribution-cell
+		.contribution-square {
+		animation: contribution-day-in 360ms cubic-bezier(0.25, 0.9, 0.35, 1)
+			calc(140ms + var(--day-delay, 0ms)) backwards;
+	}
+
+	.contribution-cell[data-level="1"] .contribution-square,
+	.contribution-legend [data-level="1"] {
+		background-color: var(--contribution-1);
+	}
+
+	.contribution-cell[data-level="2"] .contribution-square,
+	.contribution-legend [data-level="2"] {
+		background-color: var(--contribution-2);
+	}
+
+	.contribution-cell[data-level="3"] .contribution-square,
+	.contribution-legend [data-level="3"] {
+		background-color: var(--contribution-3);
+	}
+
+	.contribution-cell[data-level="4"] .contribution-square,
+	.contribution-legend [data-level="4"] {
+		background-color: var(--contribution-4);
+	}
+
+	.contribution-cell:not(.contribution-cell-empty):hover .contribution-square {
+		z-index: 1;
+		transform: scale(1.35);
+		box-shadow:
+			0 0 0 1px var(--paper-warm),
+			0 0 0 2px var(--ink);
+	}
+
+	.contribution-legend-wrap {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family:
+			ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+			"Liberation Mono", monospace;
+		font-size: 0.62rem;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: 0;
+		text-transform: uppercase;
+		color: var(--graphite);
+	}
+
+	.contribution-legend {
+		display: inline-flex;
+		gap: 2px;
+	}
+
+	.contribution-legend span {
+		display: block;
+		width: 0.62rem;
+		height: 0.62rem;
+		border-radius: 2px;
+		background-color: var(--contribution-0);
+		box-shadow: inset 0 0 0 1px rgba(36, 49, 42, 0.06);
+	}
+
+	.contribution-tooltip {
+		position: absolute;
+		z-index: 30;
+		max-width: calc(100% - 12px);
+		padding: 0.35rem 0.55rem;
+		border: 1px solid rgba(36, 49, 42, 0.9);
+		border-radius: 3px;
+		background: var(--ink);
+		box-shadow: 0 3px 0 rgba(36, 49, 42, 0.16);
+		color: var(--paper-warm);
+		font-family:
+			ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+			"Liberation Mono", monospace;
+		font-size: 0.68rem;
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: 0;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.contribution-square {
+			transition: none;
+		}
+
+		.contribution-cell:not(.contribution-cell-empty):hover .contribution-square {
+			transform: none;
+		}
+	}
+</style>
+
+<script>
+	const card = document.querySelector("[data-contribution-card]");
+	const tooltip = card?.querySelector("[data-contribution-tooltip]");
+
+	if (card instanceof HTMLElement && tooltip instanceof HTMLElement) {
+		let activeCell: Element | null = null;
+
+		const cellFromEvent = (event: Event) =>
+			event.target instanceof Element
+				? event.target.closest("[data-contribution-day]")
+				: null;
+
+		const show = (cell: Element) => {
+			tooltip.textContent = cell.getAttribute("data-tooltip") ?? "";
+			tooltip.hidden = false;
+
+			const cardRect = card.getBoundingClientRect();
+			const cellRect = cell.getBoundingClientRect();
+			const tooltipRect = tooltip.getBoundingClientRect();
+			const centeredLeft =
+				cellRect.left -
+				cardRect.left +
+				(cellRect.width - tooltipRect.width) / 2;
+			const left = Math.max(
+				6,
+				Math.min(cardRect.width - tooltipRect.width - 6, centeredLeft),
+			);
+			let top = cellRect.top - cardRect.top - tooltipRect.height - 8;
+			if (top < 4) top = cellRect.bottom - cardRect.top + 8;
+
+			tooltip.style.left = `${Math.round(left)}px`;
+			tooltip.style.top = `${Math.round(top)}px`;
+		};
+
+		const hide = () => {
+			activeCell = null;
+			tooltip.hidden = true;
+		};
+
+		card.addEventListener("pointermove", (event) => {
+			if (event.pointerType !== "mouse") return;
+			const cell = cellFromEvent(event);
+			if (!cell) {
+				if (activeCell) hide();
+				return;
+			}
+			if (cell === activeCell) return;
+			activeCell = cell;
+			show(cell);
+		});
+
+		card.addEventListener("pointerleave", () => {
+			if (activeCell) hide();
+		});
+
+		card.addEventListener("pointerdown", (event) => {
+			const cell = cellFromEvent(event);
+			if (cell) {
+				activeCell = cell;
+				show(cell);
+				return;
+			}
+			if (activeCell) hide();
+		});
+
+		document.addEventListener("pointerdown", (event) => {
+			if (!(event.target instanceof Node) || !card.contains(event.target)) {
+				hide();
+			}
+		});
+
+		window.addEventListener("scroll", hide, { passive: true });
+		window.addEventListener("resize", hide);
+	}
+</script>

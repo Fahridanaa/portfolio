@@ -1,0 +1,82 @@
+name: Refresh GitHub contributions
+
+on:
+  schedule:
+    # Monday 08:00 Asia/Jakarta (UTC+7).
+    - cron: "15 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-contributions
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Refresh the contribution graph
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run contributions:refresh
+
+      - run: npm test
+
+      - run: npm run build
+
+      - name: Detect changes
+        id: changes
+        run: |
+          if git diff --quiet -- src/data/contributions.ts; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push the branch
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --force-create bot/github-contributions
+          git add src/data/contributions.ts
+          git commit -m "chore: refresh GitHub contribution graph"
+          git push --force origin bot/github-contributions
+
+      - name: Open or update the pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh pr list --head bot/github-contributions --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --body "Updates the baked GitHub contribution snapshot from fahridanaa's public contribution calendar."
+            exit 0
+          fi
+
+          if ! output=$(gh pr create \
+            --base main \
+            --head bot/github-contributions \
+            --title "chore: refresh GitHub contribution graph" \
+            --body "Updates the baked GitHub contribution snapshot from fahridanaa's public contribution calendar." 2>&1); then
+            if printf '%s' "$output" | grep -q "not permitted to create"; then
+              echo "::notice title=Open the pull request manually::GitHub Actions cannot create pull requests in this repository. Open https://github.com/${{ github.repository }}/compare/main...bot/github-contributions?expand=1"
+              exit 0
+            fi
+            printf '%s\n' "$output" >&2
+            exit 1
+          fi
+
+          printf '%s\n' "$output"
