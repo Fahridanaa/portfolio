@@ -68,8 +68,6 @@ const { webm, mp4, poster, label, width, height } = Astro.props;
 		const toggle = figure.querySelector<HTMLButtonElement>("[data-demo-toggle]");
 		if (!video || !toggle) continue;
 
-		let pausedByVisitor = false;
-
 		const syncToggle = () => {
 			toggle.textContent = video.paused ? "Play demo" : "Pause demo";
 		};
@@ -87,10 +85,8 @@ const { webm, mp4, poster, label, width, height } = Astro.props;
 
 		toggle.addEventListener("click", () => {
 			if (video.paused) {
-				pausedByVisitor = false;
 				start();
 			} else {
-				pausedByVisitor = true;
 				video.pause();
 			}
 		});
@@ -98,12 +94,9 @@ const { webm, mp4, poster, label, width, height } = Astro.props;
 		reduceMotion.addEventListener("change", () => {
 			if (reduceMotion.matches) {
 				video.pause();
-			} else if (!pausedByVisitor) {
-				start();
 			}
 		});
 
-		if (!reduceMotion.matches) start();
 		syncToggle();
 	}
 </script>
