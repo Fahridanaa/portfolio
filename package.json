@@ -41,6 +41,9 @@
   "overrides": {
     "satori": {
       "fflate": "0.7.5"
-    }
+    },
+    "css-select": "7.0.0",
+    "css-what": "8.1.0",
+    "postcss-selector-parser": "6.1.6"
   }
 }
