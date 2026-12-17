@@ -1,11 +1,49 @@
 // @ts-check
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
 import { defineConfig } from 'astro/config';
 import mdx from "@astrojs/mdx";
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
+import { collectBlogTags, isTagIndexable } from './src/utils/blog';
+
+const blogDir = fileURLToPath(new URL('./src/content/blog/', import.meta.url));
+
+/** Reads the public blog tags without starting Astro's content layer. */
+function readPublicBlogTagCounts() {
+    const entries = [];
+    for (const name of readdirSync(blogDir, { recursive: true, encoding: 'utf8' })) {
+        if (!/\.(md|mdx)$/.test(name)) continue;
+        const source = readFileSync(join(blogDir, name), 'utf8');
+        const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+        if (!frontmatter) continue;
+        const data = parseYaml(frontmatter[1]) ?? {};
+        if (data.draft === true) continue;
+        entries.push({
+            data: { tags: Array.isArray(data.tags) ? data.tags : [] },
+        });
+    }
+    return collectBlogTags(entries);
+}
+
+const thinTagSlugs = new Set(
+    readPublicBlogTagCounts()
+        .filter((tag) => !isTagIndexable(tag.count))
+        .map((tag) => tag.slug),
+);
+
+const tagPagePattern = /^\/blog\/tags\/([^/]+)\/?$/;
+
+/** @param {string} page */
+function isThinTagPage(page) {
+    const match = tagPagePattern.exec(new URL(page).pathname);
+    if (!match) return false;
+    return thinTagSlugs.has(decodeURIComponent(match[1]));
+}
 
 /** Opens markdown links in a new tab, leaving in-page anchors alone. */
 const newTabLinks = {
@@ -83,7 +121,12 @@ const inlineHeadScriptHashes = [
 export default defineConfig({
     site: 'https://fahridanaa.my.id',
     trailingSlash: 'always',
-    integrations: [mdx(), sitemap()],
+    integrations: [
+        mdx(),
+        sitemap({
+            filter: (page) => !isThinTagPage(page),
+        }),
+    ],
     markdown: {
         processor: satteri({
             hastPlugins: [newTabLinks, wrapTables, wrapTableScrolls],

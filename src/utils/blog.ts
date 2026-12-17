@@ -26,6 +26,12 @@ export type BlogTag = {
 	count: number;
 };
 
+export const MIN_INDEXABLE_TAG_POSTS = 2;
+
+export function isTagIndexable(postCount: number) {
+	return postCount >= MIN_INDEXABLE_TAG_POSTS;
+}
+
 type TaggedEntry = { data: { tags: string[] } };
 
 export function collectBlogTags(entries: TaggedEntry[]): BlogTag[] {

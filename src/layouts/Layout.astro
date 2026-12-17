@@ -23,7 +23,7 @@ interface Props {
 	/** Set when the page renders its own <main> after its page navigation. */
 	ownMain?: boolean;
 	lang?: string;
-	noindex?: boolean;
+	noindex?: boolean | string;
 	jsonLd?: JsonLdData;
 }
 
@@ -80,7 +80,12 @@ const isHome = Astro.url.pathname === "/";
 			title={BLOG_FEED_TITLE}
 			href={new URL("/rss.xml", baseUrl).toString()}
 		/>
-		{noindex && <meta name="robots" content="noindex" />}
+		{noindex && (
+			<meta
+				name="robots"
+				content={typeof noindex === "string" ? noindex : "noindex"}
+			/>
+		)}
 		<meta property="og:title" content={pageTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:type" content={type} />
