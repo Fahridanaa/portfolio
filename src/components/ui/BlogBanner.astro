@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import type { BlogEntry } from "@/utils/blog";
 
 interface Props {
@@ -6,18 +7,21 @@ interface Props {
 }
 
 const { entry } = Astro.props;
+const banner = entry.data.banner;
 ---
 
 {
-	entry.data.banner && (
+	banner && (
 		<div class="camera-print">
 			<span class="camera-pin" aria-hidden="true"></span>
-			<img
-				src={entry.data.banner}
+			<Image
+				src={banner}
 				alt=""
-				width="1600"
-				height="720"
-				loading="eager"
+				format="webp"
+				layout="constrained"
+				widths={[400, 640, 768, 896, 1200]}
+				sizes="(min-width: 60rem) 56rem, (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
+				priority
 				class="aspect-[16/7] w-full object-cover"
 			/>
 			<p class="camera-caption">blog banner</p>

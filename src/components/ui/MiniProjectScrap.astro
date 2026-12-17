@@ -19,10 +19,10 @@ const projectDateStr = date.toLocaleDateString("en-US", {
 });
 
 const covers = import.meta.glob<{ default: ImageMetadata }>(
-	"/public/assets/projects/*/cover.webp",
+	"/src/assets/projects/*/cover.webp",
 	{ eager: true }
 );
-const cover = covers[`/public/assets/projects/${slug}/cover.webp`]?.default;
+const cover = covers[`/src/assets/projects/${slug}/cover.webp`]?.default;
 ---
 
 <a
@@ -34,9 +34,11 @@ const cover = covers[`/public/assets/projects/${slug}/cover.webp`]?.default;
 			<Image
 				src={cover}
 				alt=""
+				format="webp"
+				layout="constrained"
+				widths={[400, 640, 800, 960, 1280]}
+				sizes="(min-width: 64rem) 504px, (min-width: 40rem) calc(50vw - 2.5rem), calc(100vw - 2.5rem)"
 				loading="lazy"
-				width={640}
-				height={320}
 				class="depth-media block w-full"
 			/>
 		</div>

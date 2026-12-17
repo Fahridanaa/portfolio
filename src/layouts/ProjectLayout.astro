@@ -17,10 +17,10 @@ export type Props = {
 const { frontmatter, slug } = Astro.props as Props;
 
 const covers = import.meta.glob<{ default: ImageMetadata }>(
-	"/public/assets/projects/*/cover.webp",
+	"/src/assets/projects/*/cover.webp",
 	{ eager: true }
 );
-const cover = covers[`/public/assets/projects/${slug}/cover.webp`]?.default;
+const cover = covers[`/src/assets/projects/${slug}/cover.webp`]?.default;
 const showCover = frontmatter.hasImage && Boolean(cover);
 const dateLabel = formatBlogDate(frontmatter.date);
 
@@ -80,9 +80,11 @@ const proseClass =
 								<Image
 									src={cover}
 									alt={`${frontmatter.title} project cover`}
-									loading="eager"
-									width={1600}
-									height={800}
+									format="webp"
+									layout="constrained"
+									widths={[400, 640, 768, 896, 1280, 1600, 1920]}
+									sizes="(min-width: 60rem) 56rem, (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
+									priority
 									class="w-full rounded-sm"
 								/>
 								<p class="camera-caption">project cover</p>

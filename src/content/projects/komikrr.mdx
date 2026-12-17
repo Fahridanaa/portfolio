@@ -9,6 +9,7 @@ stack: ["svelte", "python", "typescript", "tailwindcss", "postgresql"]
 ---
 
 import DemoVideo from "@/components/ui/DemoVideo.astro";
+import demoPoster from "@/assets/projects/komikrr/demo-poster.webp";
 
 I learn a framework best by shipping something real. Komikrr was that project: a comic reader with its own data pipeline, not another tutorial.
 
@@ -23,7 +24,7 @@ Komikrr is a SvelteKit 2 app on Svelte 5. The home page has a featured carousel,
 <DemoVideo
 	webm="/assets/projects/komikrr/demo.webm"
 	mp4="/assets/projects/komikrr/demo.mp4"
-	poster="/assets/projects/komikrr/demo-poster.webp"
+	poster={demoPoster}
 	label="Komikrr home page and chapter reader"
 	width={1200}
 	height={612}

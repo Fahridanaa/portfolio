@@ -19,13 +19,20 @@ const { image, animated = false, alt, caption } = Astro.props;
 			<img
 				src={image.src}
 				alt={alt}
+				width={image.width}
+				height={image.height}
 				loading="lazy"
+				decoding="async"
 				class="pixelated w-full rounded-sm object-cover"
 			/>
 		) : (
 			<Image
 				src={image}
 				alt={alt}
+				format="webp"
+				layout="constrained"
+				widths={[320, 480, 640, 800, 1200]}
+				sizes="(min-width: 64rem) 384px, (min-width: 40rem) calc(50vw - 2.5rem), calc(100vw - 2.5rem)"
 				loading="lazy"
 				class="w-full rounded-sm object-cover"
 			/>

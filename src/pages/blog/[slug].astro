@@ -6,6 +6,7 @@ import BlogBanner from "@/components/ui/BlogBanner.astro";
 import PaperNav from "@/components/ui/PaperNav.astro";
 import ReadingFooter from "@/components/ui/ReadingFooter.astro";
 import BlogTags from "@/components/ui/BlogTags.astro";
+import ArticleImage from "@/components/ui/ArticleImage.astro";
 import NotePager from "@/components/ui/NotePager.astro";
 import {
 	estimateReadingTime,
@@ -98,7 +99,7 @@ const ogImage = `/blog/${entry.id}/og.png?v=${ogVersion}`;
 
 						<section
 							class="prose prose-lg reading-measure break-words text-brand-graphite prose-headings:scroll-mt-8 prose-headings:text-brand-ink prose-h2:text-3xl prose-h2:font-black prose-h3:text-2xl prose-h3:font-black prose-a:text-brand-green prose-strong:text-brand-ink prose-ul:list-disc prose-p:my-[0.75em]">
-							<Content />
+							<Content components={{ img: ArticleImage }} />
 						</section>
 
 						<div class="reading-measure">

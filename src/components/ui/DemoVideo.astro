@@ -1,8 +1,11 @@
 ---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
 type Props = {
 	webm: string;
 	mp4: string;
-	poster: string;
+	poster: ImageMetadata;
 	label: string;
 	width: number;
 	height: number;
@@ -12,21 +15,34 @@ const { webm, mp4, poster, label, width, height } = Astro.props;
 ---
 
 <figure data-demo-video>
-	<video
-		class="block h-auto w-full rounded-[2px] bg-[#0f1512] shadow-[0_1px_0_rgba(36,49,42,0.12)]"
-		width={width}
-		height={height}
-		poster={poster}
-		muted
-		loop
-		playsinline
-		preload="none"
-		aria-label={label}
+	<div
+		class="not-prose relative overflow-hidden rounded-[2px] bg-[#0f1512] shadow-[0_1px_0_rgba(36,49,42,0.12)]"
 	>
-		<source src={webm} type="video/webm" />
-		<source src={mp4} type="video/mp4" />
-		<a href={mp4}>Download the demo video</a>
-	</video>
+		<video
+			class="block h-auto w-full"
+			width={width}
+			height={height}
+			muted
+			loop
+			playsinline
+			preload="none"
+			aria-label={label}
+		>
+			<source src={webm} type="video/webm" />
+			<source src={mp4} type="video/mp4" />
+			<a href={mp4}>Download the demo video</a>
+		</video>
+		<Image
+			src={poster}
+			alt=""
+			format="webp"
+			layout="constrained"
+			widths={[400, 640, 800, 1200]}
+			sizes="(min-width: 64rem) 608px, (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
+			loading="lazy"
+			class="demo-poster pointer-events-none absolute inset-0 w-full object-cover"
+		/>
+	</div>
 	<button
 		type="button"
 		class="ml-auto mt-1.5 hidden w-fit min-h-6 cursor-pointer items-center border-0 bg-transparent px-0.5 font-mono text-[0.8rem] font-bold uppercase leading-none tracking-normal text-brand-ink/70 underline underline-offset-[0.2em] hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-brand-green"
@@ -36,11 +52,19 @@ const { webm, mp4, poster, label, width, height } = Astro.props;
 	</button>
 </figure>
 
+<style>
+	:global(.demo-poster) {
+		height: 100%;
+		margin: 0;
+	}
+</style>
+
 <script>
 	const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 	for (const figure of document.querySelectorAll<HTMLElement>("[data-demo-video]")) {
 		const video = figure.querySelector("video");
+		const poster = figure.querySelector<HTMLImageElement>("img.demo-poster");
 		const toggle = figure.querySelector<HTMLButtonElement>("[data-demo-toggle]");
 		if (!video || !toggle) continue;
 
@@ -55,6 +79,9 @@ const { webm, mp4, poster, label, width, height } = Astro.props;
 		};
 
 		toggle.classList.replace("hidden", "flex");
+		video.addEventListener("play", () => {
+			if (poster) poster.hidden = true;
+		});
 		video.addEventListener("play", syncToggle);
 		video.addEventListener("pause", syncToggle);
 

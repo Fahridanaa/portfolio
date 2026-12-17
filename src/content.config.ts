@@ -39,15 +39,16 @@ const experienceCollection = defineCollection({
 
 const blogCollection = defineCollection({
     loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
-    schema: z.object({
-        title: z.string(),
-        date: z.coerce.date(),
-        description: z.string(),
-        tags: z.array(z.string()).default([]),
-        banner: assetPath.nullable().default(null),
-        draft: z.boolean().default(false),
-        lang: z.string().default("en"),
-    }),
+    schema: ({ image }) =>
+        z.object({
+            title: z.string(),
+            date: z.coerce.date(),
+            description: z.string(),
+            tags: z.array(z.string()).default([]),
+            banner: image().nullable().default(null),
+            draft: z.boolean().default(false),
+            lang: z.string().default("en"),
+        }),
 });
 
 export const collections = {
