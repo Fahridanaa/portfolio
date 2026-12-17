@@ -1,7 +1,8 @@
 import type { CollectionEntry } from "astro:content";
-import { byNewestDate } from "@/utils/sort";
-import { tagSlug } from "@/utils/tag-slug";
+import { byNewestDate } from "./sort.ts";
+import { tagSlug } from "./tag-slug.ts";
 
+export { formatBlogDate } from "./date.ts";
 export { tagSlug };
 
 export type BlogEntry = CollectionEntry<"blog">;
@@ -51,14 +52,6 @@ export function collectBlogTags(entries: TaggedEntry[]): BlogTag[] {
 		.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 
-export function formatBlogDate(date: Date) {
-	return new Intl.DateTimeFormat("en", {
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-	}).format(date);
-}
-
 export function sortBlogEntries(entries: BlogEntry[]) {
 	return [...entries].sort(byNewestDate);
 }
@@ -71,7 +64,7 @@ export type YearGroup = {
 export function groupBlogEntriesByYear(entries: BlogEntry[]): YearGroup[] {
 	const grouped = new Map<number, BlogEntry[]>();
 	for (const entry of sortBlogEntries(entries)) {
-		const year = entry.data.date.getFullYear();
+		const year = entry.data.date.getUTCFullYear();
 		const group = grouped.get(year);
 		if (group) {
 			group.push(entry);

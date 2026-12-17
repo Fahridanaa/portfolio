@@ -1,17 +1,12 @@
 ---
 import type { ExperienceMeta } from "@/models/experience";
+import { formatMonthYear } from "@/utils/date";
 
 interface Props {
   experience: ExperienceMeta;
 }
 
 const { experience } = Astro.props;
-
-const monthYear = new Intl.DateTimeFormat("en", {
-  month: "short",
-  year: "numeric",
-});
-const formatMonthYear = (date: Date) => monthYear.format(date);
 
 const startLabel = formatMonthYear(experience.startDate);
 const endLabel = formatMonthYear(experience.endDate);

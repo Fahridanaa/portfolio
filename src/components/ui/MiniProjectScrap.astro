@@ -1,5 +1,6 @@
 ---
 import type { ProjectMeta } from "@/models/project";
+import { formatMonthYear } from "@/utils/date";
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
@@ -13,10 +14,7 @@ const { project, slug, mergedPrs } = Astro.props;
 const { title, type, stack, description, date } = project;
 const visibleTech = stack.slice(0, 4);
 const hiddenTechCount = stack.length - visibleTech.length;
-const projectDateStr = date.toLocaleDateString("en-US", {
-	month: "short",
-	year: "numeric",
-});
+const projectDateStr = formatMonthYear(date);
 
 const covers = import.meta.glob<{ default: ImageMetadata }>(
 	"/src/assets/projects/*/cover.webp",
