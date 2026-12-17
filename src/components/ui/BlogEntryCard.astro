@@ -9,20 +9,18 @@ import {
 
 interface Props {
 	entry: BlogEntry;
-	variant?: "compact" | "featured";
 	index?: number;
 }
 
-const { entry, variant = "compact", index = 0 } = Astro.props;
+const { entry, index = 0 } = Astro.props;
 const readingTime = estimateReadingTime(entry.body);
-const isFeatured = variant === "featured";
 const tiltClass =
 	STICKY_NOTE_CLASSES[index % STICKY_NOTE_CLASSES.length];
 ---
 
 <a href={`/blog/${entry.id}/`}
 	data-reveal-item="note"
-	class={`sticky-note sticky-note-lift no-underline ${tiltClass} flex min-h-56 flex-col p-4 ${isFeatured ? "sm:min-h-72 sm:p-5" : ""}`}>
+	class={`sticky-note sticky-note-lift no-underline ${tiltClass} flex min-h-56 flex-col p-4`}>
 	<div class="relative z-[1] flex flex-1 flex-col gap-2">
 		<div class="flex flex-1 flex-col gap-2">
 			<div class="flex flex-wrap items-center gap-2 font-mono text-xs font-bold uppercase tracking-normal text-brand-graphite">
@@ -34,10 +32,7 @@ const tiltClass =
 				{entry.data.draft && <span class="sketch-label text-xs">draft</span>}
 			</div>
 			<div class="space-y-2" lang={entry.data.lang}>
-				<h3
-					class={`text-pretty font-black leading-tight text-brand-ink ${
-						isFeatured ? "text-3xl sm:text-4xl" : "text-2xl"
-					}`}>
+				<h3 class="text-pretty font-black leading-tight text-brand-ink text-2xl">
 					{entry.data.title}
 				</h3>
 				<BlogTags tags={entry.data.tags} size="small" />

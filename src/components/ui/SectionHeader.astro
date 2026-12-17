@@ -1,19 +1,15 @@
 ---
 interface Props {
 	title?: string;
-	variant?: "default" | "centered";
 	doodle?: string;
 }
 
-const { title, variant = "default", doodle } = Astro.props;
+const { title, doodle } = Astro.props;
 ---
 
 <section
 	data-reveal-item="heading"
-	class={`section-heading relative flex items-center gap-3 ${variant === "centered" ? "justify-center" : ""} ${doodle ? "md:pr-56" : ""}`}>
-	{variant === "centered" && (
-		<div class="soft-rule hidden flex-1 md:block"></div>
-	)}
+	class={`section-heading relative flex items-center gap-3 ${doodle ? "md:pr-56" : ""}`}>
 	<div class="flex min-w-0 items-center gap-3">
 		<span
 			class="depth-chip hidden h-4 w-4 rotate-3 rounded-sm bg-brand-highlighter sm:block"

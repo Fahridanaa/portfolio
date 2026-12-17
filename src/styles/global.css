@@ -326,11 +326,6 @@
     --tape-tilt: 1.5deg;
   }
 
-  .scrap-right {
-    --scrap-tilt: 0.45deg;
-    --tape-tilt: -1.5deg;
-  }
-
   .paper-lift {
     transition:
       transform 180ms ease,
@@ -875,15 +870,6 @@
     filter: saturate(0.92) contrast(1.06) brightness(1.02);
   }
 
-  .camera-print-tight {
-    padding-bottom: 8px;
-  }
-
-  .camera-print-tight::before,
-  .camera-print-tight::after {
-    inset: 8px;
-  }
-
   .camera-caption {
     position: relative;
     z-index: 3;
@@ -953,40 +939,6 @@
     box-shadow: 0 2px 0 rgba(36, 49, 42, 0.12);
   }
 
-  .glued-social {
-    position: relative;
-    transform: rotate(var(--glue-tilt, -1deg));
-    transition:
-      transform 150ms ease,
-      background-color 150ms ease,
-      color 150ms ease;
-  }
-
-  .glued-social::before {
-    position: absolute;
-    top: -0.32rem;
-    left: 50%;
-    width: 1.8rem;
-    height: 0.55rem;
-    border: 1px solid rgba(46, 92, 55, 0.12);
-    border-radius: 1px;
-    background: rgba(201, 239, 106, 0.5);
-    content: "";
-    transform: translateX(-50%) rotate(2deg);
-    pointer-events: none;
-  }
-
-  .glued-social:nth-child(even) {
-    --glue-tilt: 1deg;
-  }
-
-  .glued-social:hover,
-  .glued-social:focus-visible {
-    color: var(--green);
-    background: rgba(255, 253, 245, 0.96);
-    transform: translateY(-1px) rotate(var(--glue-tilt, -1deg));
-  }
-
   .ink-underline {
     position: relative;
     display: inline-block;
@@ -1002,39 +954,6 @@
     opacity: 0.9;
     transform: scaleX(1);
     transform-origin: left;
-  }
-
-  .pixel-sticker {
-    position: absolute;
-    z-index: 2;
-    width: 8px;
-    height: 8px;
-    image-rendering: pixelated;
-    pointer-events: none;
-  }
-
-  .pixel-sticker-bug {
-    background: var(--ink);
-    box-shadow:
-      8px 0 var(--green),
-      16px 0 var(--ink),
-      0 8px var(--green),
-      8px 8px var(--highlighter),
-      16px 8px var(--green),
-      0 16px var(--ink),
-      8px 16px var(--green),
-      16px 16px var(--ink);
-  }
-
-  .pixel-sticker-star {
-    background: var(--green);
-    box-shadow:
-      8px 0 var(--green),
-      -8px 0 var(--green),
-      0 8px var(--green),
-      0 -8px var(--green),
-      8px 8px var(--highlighter),
-      -8px -8px var(--highlighter);
   }
 
   .pixelated {

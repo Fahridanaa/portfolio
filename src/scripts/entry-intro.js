@@ -1,8 +1,9 @@
 // First-visit gate for the entry animation. Loaded as a classic script in
 // <head> so it decides before the body is parsed and the first frame paints.
 //
-// ?intro=1|2|3 previews a variant; ?intro=0 turns the intro off. A normal first
-// visit in a tab plays the ink reveal, then stays quiet for that session.
+// ?intro=2 forces the ink reveal for a preview; ?intro=0 turns the intro off.
+// A normal first visit in a tab plays the ink reveal, then stays quiet for
+// that session.
 (() => {
 	try {
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -12,7 +13,7 @@
 		if (forced === "0" || forced === "off") return;
 
 		const variant = forced ?? (sessionStorage.getItem(key) ? null : "2");
-		if (!["1", "2", "3"].includes(variant)) return;
+		if (variant !== "2") return;
 
 		document.documentElement.dataset.intro = variant;
 		sessionStorage.setItem(key, variant);
