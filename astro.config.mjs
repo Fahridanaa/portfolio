@@ -1,6 +1,7 @@
 // @ts-check
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
@@ -117,6 +118,67 @@ const inlineHeadScriptHashes = [
     return /** @type {`sha256-${string}`} */ (`sha256-${digest}`);
 });
 
+const PREFETCH_SELECTOR =
+    'a[data-astro-prefetch]:not([data-astro-prefetch="false"]):not([target="_blank"])[href^="/"]:not([href$=".pdf"])';
+
+/** Narrows Astro's static speculation rules to opted-in HTML links. */
+const htmlOnlySpeculationRules = {
+    name: 'html-only-speculation-rules',
+    hooks: {
+        /**
+         * @param {{ dir: URL, logger: import('astro').AstroIntegrationLogger }} options
+         */
+        'astro:build:done': async ({ dir, logger }) => {
+            const content = JSON.stringify({
+                prerender: [{
+                    source: 'document',
+                    where: { selector_matches: PREFETCH_SELECTOR },
+                    eagerness: 'moderate',
+                }],
+                prefetch: [{
+                    source: 'document',
+                    where: { selector_matches: PREFETCH_SELECTOR },
+                    eagerness: 'moderate',
+                }],
+            });
+            /**
+             * @param {string} value
+             */
+            const digest = (value) =>
+                `sha256-${createHash('sha256').update(value).digest('base64')}`;
+            const root = fileURLToPath(dir);
+            const files = (await readdir(root, { recursive: true })).filter((file) =>
+                file.endsWith('.html')
+            );
+            let found = 0;
+            let updated = 0;
+            for (const file of files) {
+                const path = join(root, file);
+                const html = await readFile(path, 'utf8');
+                const match = html.match(/<script type="speculationrules">([^<]*)<\/script>/);
+                if (!match) continue;
+                found++;
+                if (match[1] === content) continue;
+                const oldHash = digest(match[1]);
+                if (!html.includes(oldHash)) {
+                    throw new Error(`CSP hash for speculation rules is missing in ${file}`);
+                }
+                const nextHtml = html
+                    .replace(match[0], `<script type="speculationrules">${content}</script>`)
+                    .replaceAll(oldHash, digest(content));
+                await writeFile(path, nextHtml);
+                updated++;
+            }
+            if (found === 0) {
+                throw new Error('No speculation rules script found in built HTML');
+            }
+            if (updated > 0) {
+                logger.info(`Restricted speculation rules in ${updated} HTML files`);
+            }
+        },
+    },
+};
+
 // https://astro.build/config
 export default defineConfig({
     site: 'https://fahridanaa.my.id',
@@ -126,6 +188,7 @@ export default defineConfig({
         sitemap({
             filter: (page) => !isThinTagPage(page),
         }),
+        htmlOnlySpeculationRules,
     ],
     markdown: {
         processor: satteri({
@@ -133,12 +196,12 @@ export default defineConfig({
         }),
     },
     prefetch: {
-        prefetchAll: true,
-        defaultStrategy: 'viewport',
+        prefetchAll: false,
+        defaultStrategy: 'tap',
     },
     experimental: {
-        // Chrome renders a visible link's document in a hidden tab, so the
-        // click lands on a page that is already built.
+        // Chrome prerenders the document behind an opted-in link on intent, so
+        // the click lands on a page that is already built.
         clientPrerender: true,
     },
     vite: {
