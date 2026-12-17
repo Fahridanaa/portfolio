@@ -18,7 +18,7 @@ test("sitemapLastmods reads dates from the real site content", () => {
 		lastmods.get("/projects/komikrr/")?.toISOString(),
 		"2024-11-23T00:00:00.000Z"
 	);
-	assert.ok(lastmods.has("/"));
+	assert.equal(lastmods.has("/"), false);
 	assert.ok(lastmods.has("/blog/"));
 	assert.ok(lastmods.has("/projects/"));
 	assert.ok(lastmods.has("/blog/tags/learning/"));
@@ -38,6 +38,10 @@ test("sitemapLastmods prefers updated dates and skips drafts", () => {
 		writeFileSync(
 			join(blogDir, "draft.mdx"),
 			`---\ntitle: Draft\ndate: 2026-05-05\ntags: ["learning"]\ndraft: true\n---\n`
+		);
+		writeFileSync(
+			join(projectDir, "updated.mdx"),
+			`---\ntitle: Updated\ndate: 2026-03-04\nupdated: 2026-04-05\n---\n`
 		);
 		writeFileSync(
 			join(projectDir, "sample.mdx"),
@@ -61,17 +65,18 @@ test("sitemapLastmods prefers updated dates and skips drafts", () => {
 			"2026-02-03T00:00:00.000Z"
 		);
 		assert.equal(
+			lastmods.get("/projects/updated/")?.toISOString(),
+			"2026-04-05T00:00:00.000Z"
+		);
+		assert.equal(
 			lastmods.get("/projects/sample/")?.toISOString(),
 			"2026-03-04T00:00:00.000Z"
 		);
 		assert.equal(
 			lastmods.get("/projects/")?.toISOString(),
-			"2026-03-04T00:00:00.000Z"
+			"2026-04-05T00:00:00.000Z"
 		);
-		assert.equal(
-			lastmods.get("/")?.toISOString(),
-			"2026-03-04T00:00:00.000Z"
-		);
+		assert.equal(lastmods.has("/"), false);
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

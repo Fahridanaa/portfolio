@@ -13,6 +13,7 @@ const projectCollection = defineCollection({
         repo: z.string().nullable().default(null),
         hasImage: z.boolean().default(true),
         date: z.coerce.date(),
+        updated: z.coerce.date().optional(),
         description: z.string(),
         demo: z.url().nullable().default(null),
         sourceClient: z.url().nullable().default(null),

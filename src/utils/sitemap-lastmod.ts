@@ -93,7 +93,9 @@ export function sitemapLastmods(contentDir: string): Map<string, Date> {
 	for (const file of contentFiles(projectDir)) {
 		const path = join(projectDir, file);
 		const data = readFrontmatter(path);
-		const date = requiredDate(data.date, "date", path);
+		const date =
+			parseDate(data.updated, "updated", path) ??
+			requiredDate(data.date, "date", path);
 		lastmods.set(`/projects/${entryId(file)}/`, date);
 		projectDates.push(date);
 	}
@@ -102,10 +104,6 @@ export function sitemapLastmods(contentDir: string): Map<string, Date> {
 	if (latestBlog) lastmods.set("/blog/", latestBlog);
 	const latestProject = newest(projectDates);
 	if (latestProject) lastmods.set("/projects/", latestProject);
-	const latest = newest(
-		[latestBlog, latestProject].filter((date): date is Date => Boolean(date))
-	);
-	if (latest) lastmods.set("/", latest);
 
 	return lastmods;
 }
