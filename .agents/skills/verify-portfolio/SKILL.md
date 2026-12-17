@@ -5,9 +5,9 @@ description: Drive the portfolio site (Astro static site published at fahridanaa
 
 # Verify portfolio
 
-The user touches a static Astro site. The home page is a notebook sheet with a hero, experience cards, project scraps, and note cards. `/projects` and `/blog` list entries, each with a detail page. `/art` shows drawings. `/assets/cv.pdf` is the full-stack CV; the lane builds stay in the git-ignored `cv/.build/` and are not deployed. Everything is baked at build time, so the target is `dist/`, served by `astro preview`, not the dev server.
+The user touches a static Astro site. The home page is a notebook sheet with a title-page hero, experience cards, a personal project shelf with open-source repositories and a contribution graph, an art preview, and latest note cards. `/projects/` and `/blog/` list entries, each with a detail page, and `/art/` shows drawings. `/assets/cv.pdf` is the full-stack CV; the lane builds stay in the git-ignored `cv/.build/` and are not deployed. Everything is baked at build time, so the target is `dist/`, served by `astro preview`, not the dev server.
 
-Requires Node 22.12 or newer, `npm install` already run, and `bb` on PATH for the browser steps.
+Requires Node 22.23.4 or newer, `npm install` already run, and `bb` on PATH for the browser steps.
 
 All paths below are repo relative.
 
@@ -18,13 +18,13 @@ node .agents/skills/verify-portfolio/scripts/serve.mjs start
 ```
 
 - Builds with `npm run build` when `dist/` is missing or older than `src/`, `public/`, `astro.config.mjs`, or `package.json`. The build log is `.verify/build.log`.
-- Spawns `node_modules/.bin/astro preview --port 4400 --host 127.0.0.1` detached, records its pid in `.verify/preview.pid`, logs to `.verify/preview.log`.
+- Spawns `node_modules/.bin/astro preview --port 4400 --host 127.0.0.1 --ignore-lock` detached, records its pid in `.verify/preview.pid`, logs to `.verify/preview.log`. `--ignore-lock` keeps Astro 7 from auto-backgrounding or writing its own lock file, so the recorded pid is the listener.
 - Ready when it prints `serving http://127.0.0.1:4400`. It polls `/` for up to 30 seconds and fails loudly with the log path.
 - A second `start` while healthy prints `already serving` and changes nothing.
 - If port 4400 answers while no pid file exists, it refuses. That server is not ours. Stop it or set `VERIFY_PORT`.
 - Override the port with `VERIFY_PORT=4401` on every command, including the browser URLs.
 
-There is no database and no seed step. Content comes from `src/content/**` and is read at build time.
+There is no database and no seed step. Content comes from `src/content/**` and the data files in `src/data/`, and is read at build time.
 
 Teardown:
 
@@ -85,9 +85,10 @@ Both act only on the ids recorded in `.verify/`. Proofs under `.verify/proofs/` 
 ## Traps
 
 - The h1 accessible name is `Fahri dana Ahmad Rayyansyah`, because a span splits the word. Assert the level 1 heading or the `/url`, not the exact name.
-- A fresh tab starts on `about:blank`, where `localStorage` throws `SecurityError`. Navigate to the site first, then read or clear storage.
-- Site mode persists in `localStorage["site-mode"]` and an inline head script applies it before paint. A leftover `personal` hides Experience, Projects, and the Projects nav link. Reset with `await p.evaluate(() => localStorage.removeItem("site-mode"))` then `p.goto` again.
-- The Art bookmark exists in the HTML of every page but is hidden by CSS in work mode. `curl` counts three section links while the browser shows two. Assert on the snapshot, not on the raw HTML.
+- Every built route ends with `/`. `astro preview` returns 404 for `/projects`, `/blog`, and `/art` without the trailing slash. Use `/projects/`, `/projects/<slug>/`, `/blog/`, `/blog/<slug>/`, and `/art/` in recipes and scripts.
+- There is no work/personal site mode or stored preference. All home sections and all three section bookmarks (`Projects`, `Art`, `Notes`) render for every visitor; project and blog detail pages hide the header (`hideNavbar`), so use their `Back` and `Home` tabs or the footer links.
+- Home sections below the hero reveal on scroll and start at `opacity: 0`. Scroll a lower section into view before screenshotting it. The first home load in a tab session also plays an entry animation; append `?intro=0` to skip it.
+- The page sets `scroll-behavior: smooth`. For the sticky bar check, scroll with `window.scrollTo({ top: 1200, behavior: "instant" })` (or wait for the scroll to finish) before reading `window.scrollY` and the bar position; a plain `window.scrollTo(0, 1200)` read immediately still reports `0`.
 - Content is baked at build time. An MDX edit without a rebuild changes nothing. Doctor catches it as `dist is current` failing.
 - The CV PDF layout is owned by `npm run cv:build` and `scripts/cv-check.mjs`. This harness proves the served CV file is current, not that its spacing is right. The lane selection lives in `cv/resume.json`.
 

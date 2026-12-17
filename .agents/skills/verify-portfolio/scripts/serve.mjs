@@ -99,7 +99,7 @@ async function start() {
   }
   mkdirSync(STATE, { recursive: true });
   const log = openSync(LOG_FILE, "w");
-  const child = spawn(ASTRO, ["preview", "--port", PORT, "--host", "127.0.0.1"], {
+  const child = spawn(ASTRO, ["preview", "--port", PORT, "--host", "127.0.0.1", "--ignore-lock"], {
     cwd: ROOT,
     detached: true,
     stdio: ["ignore", log, log],

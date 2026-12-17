@@ -10,11 +10,11 @@ const PORT = process.env.VERIFY_PORT ?? "4400";
 const BASE = `http://127.0.0.1:${PORT}`;
 const ROUTES = [
   "/",
-  "/projects",
-  "/projects/hris",
-  "/blog",
-  "/blog/just-do-it",
-  "/art",
+  "/projects/",
+  "/projects/hris/",
+  "/blog/",
+  "/blog/just-do-it/",
+  "/art/",
   "/assets/cv.pdf",
   "/sitemap-index.xml",
 ];
