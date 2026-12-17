@@ -16,9 +16,6 @@ const ROUTES = [
   "/blog/just-do-it",
   "/art",
   "/assets/cv.pdf",
-  "/assets/cv-backend.pdf",
-  "/assets/cv-frontend.pdf",
-  "/assets/cv-fullstack.pdf",
   "/sitemap-index.xml",
 ];
 const SOURCES = ["src", "public", "astro.config.mjs", "package.json"];
@@ -66,8 +63,15 @@ for (const route of ROUTES) {
   report(res?.status === 200, `GET ${route}`, res ? String(res.status) : "no response");
 }
 
-const cvPage = await get("/cv");
-report(cvPage?.status === 404, "GET /cv is gone", cvPage ? String(cvPage.status) : "no response");
+for (const route of [
+  "/cv",
+  "/assets/cv-backend.pdf",
+  "/assets/cv-frontend.pdf",
+  "/assets/cv-fullstack.pdf",
+]) {
+  const res = await get(route);
+  report(res?.status === 404, `GET ${route} is gone`, res ? String(res.status) : "no response");
+}
 
 const title = home.body.toString("utf8").match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
 report(title === TITLE, "home title", JSON.stringify(title));
@@ -78,12 +82,7 @@ const stale = SOURCES.filter((source) => newestMtime(path.join(ROOT, source)) > 
 report(built > 0 && stale.length === 0, "dist is current", stale.length ? `newer than dist: ${stale.join(", ")}` : "");
 if (stale.length) console.log("fix: node .agents/skills/verify-portfolio/scripts/serve.mjs start");
 
-for (const file of [
-  "cv.pdf",
-  "cv-backend.pdf",
-  "cv-frontend.pdf",
-  "cv-fullstack.pdf",
-]) {
+for (const file of ["cv.pdf"]) {
   const served = (await get(`/assets/${file}`))?.body ?? Buffer.alloc(0);
   const distPdf = existsSync(path.join(ROOT, "dist", "assets", file))
     ? readFileSync(path.join(ROOT, "dist", "assets", file))

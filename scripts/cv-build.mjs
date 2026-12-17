@@ -1,6 +1,6 @@
 // Build every CV lane from the one fact base, then guard each PDF.
 //
-//   npm run cv:build                 # all three, into public/assets/
+//   npm run cv:build                 # all three, lane builds in cv/.build/ and fullstack in public/assets/cv.pdf
 //   npm run cv:build -- --watch      # rebuild on cv/ changes
 //   npm run cv:apply -- frontend     # one lane with the phone, into cv/
 //
@@ -15,7 +15,7 @@ import path from "node:path";
 import { LANE_IDS, readResume, resolveAll } from "./cv-lanes.mjs";
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, "public/assets");
+const PUBLIC = path.join(ROOT, "public/assets");
 const BUILD = path.join(ROOT, "cv/.build");
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
@@ -43,7 +43,7 @@ function build() {
     }
     const out = apply
       ? path.join(ROOT, `cv/fahridana-rayyansyah-${lane}-cv.pdf`)
-      : path.join(OUT, `cv-${lane}.pdf`);
+      : path.join(BUILD, `cv-${lane}.pdf`);
     const phone = apply ? ["--input", "show_phone=true"] : [];
     execFileSync(
       "typst",
@@ -68,7 +68,7 @@ function build() {
       { stdio: "inherit" },
     );
     if (!apply && lane === "fullstack") {
-      copyFileSync(out, path.join(OUT, "cv.pdf"));
+      copyFileSync(out, path.join(PUBLIC, "cv.pdf"));
     }
     console.log(`cv:build: ${path.relative(ROOT, out)}`);
   }
