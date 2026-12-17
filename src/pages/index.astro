@@ -115,6 +115,8 @@ const currentYear = new Date().getFullYear();
 								class="flex flex-wrap items-center gap-x-5 gap-y-3"
 							>
 								<div class="flex flex-wrap gap-3">
+									{/* Cloudflare Email Obfuscation skips links inside email_off markers. */}
+									<!--email_off-->
 									<a
 										href={`mailto:${EMAIL}`}
 										class="hero-ink-button hero-ink-button-primary"
@@ -136,6 +138,7 @@ const currentYear = new Date().getFullYear();
 										</svg>
 										Email me
 									</a>
+									<!--/email_off-->
 									<a
 										href={CV_HREF}
 										target="_blank"
@@ -181,10 +184,12 @@ const currentYear = new Date().getFullYear();
 									}
 								</nav>
 							</div>
+							<!--email_off-->
 							<p data-intro-step="email" class="hero-email">
 								<span class="hero-email-label">Email</span>
 								<a href={`mailto:${EMAIL}`}>{EMAIL}</a>
 							</p>
+							<!--/email_off-->
 						</div>
 					</div>
 				</div>

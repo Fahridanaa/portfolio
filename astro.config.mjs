@@ -100,6 +100,10 @@ export default defineConfig({
             ],
             // Cloudflare injects its Web Analytics beacon from this host. The
             // path carries a version stamp, so allow the host, not one file.
+            // JavaScript Detections is different: it injects an inline script
+            // with per-request values no build-time hash can match, and its
+            // nonce support applies only to CSP response headers, not meta.
+            // Keep JavaScript Detections off in Cloudflare instead.
             scriptDirective: {
                 resources: ["'self'", "https://static.cloudflareinsights.com"],
             },

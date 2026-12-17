@@ -131,6 +131,8 @@ const currentYear = new Date().getFullYear();
 							Tell me which one and I will fix it. A dead link should not
 							outlive the page.
 						</p>
+						{/* Cloudflare Email Obfuscation skips links inside email_off markers. */}
+						<!--email_off-->
 						{
 							emailHref && (
 								<a
@@ -141,6 +143,7 @@ const currentYear = new Date().getFullYear();
 								</a>
 							)
 						}
+						<!--/email_off-->
 					</div>
 				</aside>
 			</div>
