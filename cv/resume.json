@@ -92,7 +92,7 @@
       "role": "Independent project",
       "date": "2024 \u2013 Present",
       "points": {
-        "astro": "Built the site in Astro 7 with React islands and Tailwind 4, under a strict Content Security Policy with hashed inline styles and no third-party scripts.",
+        "astro": "Built the site in Astro 7 with TypeScript and Tailwind 4, under a Content Security Policy with hashed inline scripts and only Cloudflare Web Analytics as a third-party script.",
         "og": "Generated a preview image per post with satori at build time, so a shared link renders a card without a runtime service."
       }
     },
@@ -122,7 +122,7 @@
       "role": "Contributor",
       "date": "Oct 2026",
       "points": {
-        "prs": "Merged three pull requests into meiro, an open-source Go YouTube Music client: a Flatpak Discord socket path, every artist in rich presence, and Firefox and Zen sign-in.",
+        "prs": "Merged four pull requests into meiro, an open-source Go YouTube Music client: a Flatpak Discord socket path, every artist in rich presence, Firefox and Zen sign-in, and a byline fallback when a track has no artist link.",
         "trace": "Traced the cause of the rich presence retry loop on Flatpak Discord, and covered the new artist field with Go tests."
       }
     }
