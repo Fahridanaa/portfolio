@@ -1,0 +1,60 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PaperNav from "@/components/ui/PaperNav.astro";
+import ReadingFooter from "@/components/ui/ReadingFooter.astro";
+import type { JsonLd } from "@/utils/structured-data";
+
+interface Props {
+	title: string;
+	section?: string;
+	description?: string;
+	image?: string;
+	imageAlt?: string;
+	type?: "website" | "article";
+	canonical?: string;
+	lang?: string;
+	jsonLd?: JsonLd;
+	backHref: string;
+	navLabel?: string;
+}
+
+const {
+	title,
+	section,
+	description,
+	image,
+	imageAlt,
+	type,
+	canonical,
+	lang,
+	jsonLd,
+	backHref,
+	navLabel = "Page navigation",
+} = Astro.props;
+---
+
+<BaseLayout
+	title={title}
+	section={section}
+	description={description}
+	image={image}
+	imageAlt={imageAlt}
+	type={type}
+	canonical={canonical}
+	lang={lang}
+	jsonLd={jsonLd}
+	hideNavbar
+>
+	<div
+		class="notebook-sheet notebook-sheet-plain mx-auto min-h-dvh w-full overflow-clip px-5 sm:px-8 lg:px-12"
+	>
+		<PaperNav backHref={backHref} label={navLabel} />
+		<main id="main-content" tabindex="-1" class="relative min-h-dvh">
+			<article class="notebook-section reading-frame mx-auto pt-16">
+				<slot />
+			</article>
+		</main>
+
+		<ReadingFooter />
+	</div>
+</BaseLayout>
