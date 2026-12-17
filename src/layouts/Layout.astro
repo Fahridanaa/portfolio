@@ -7,7 +7,7 @@ import ScrollReveal from "@/components/ui/ScrollReveal.astro";
 import outfitLatinUrl from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
 import entryIntroCode from "@/scripts/entry-intro.js?raw";
 import scrollRevealCode from "@/scripts/scroll-reveal.js?raw";
-import { BLOG_FEED_TITLE, SITE_DESCRIPTION, SITE_NAME } from "@/data/site";
+import { BLOG_FEED_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/data/site";
 import JsonLd from "@/components/ui/JsonLd.astro";
 import type { JsonLd as JsonLdData } from "@/utils/structured-data";
 interface Props {
@@ -42,12 +42,17 @@ const {
 	noindex = false,
 	jsonLd,
 } = Astro.props;
-// One pattern everywhere: "<page> / <section> / <site>", with the home page
-// titled by the site name alone.
-const pageTitle =
-	title === SITE_NAME
-		? title
-		: [title, section, SITE_NAME].filter(Boolean).join(" / ");
+// One pattern everywhere: "<page> / <section> / <site>". The home page pairs
+// the name with the role. When the full pattern would exceed 60 characters,
+// drop the section, then the site name, so the title does not truncate.
+const TITLE_LIMIT = 60;
+const pageTitle = (() => {
+	if (title === SITE_NAME) return `${SITE_NAME} — ${SITE_TAGLINE}`;
+	const fullTitle = [title, section, SITE_NAME].filter(Boolean).join(" / ");
+	if (fullTitle.length <= TITLE_LIMIT) return fullTitle;
+	const titleWithSite = `${title} / ${SITE_NAME}`;
+	return titleWithSite.length <= TITLE_LIMIT ? titleWithSite : title;
+})();
 const baseUrl = Astro.site ?? Astro.url;
 const pageUrl = canonical ? new URL(canonical, baseUrl).toString() : Astro.url.href;
 const imageUrl = image ? new URL(image, baseUrl).toString() : undefined;

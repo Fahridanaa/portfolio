@@ -4,7 +4,7 @@ type: Research Project
 group: university
 hasImage: false
 date: 2025-11-21
-description: A Moodle-inspired Laravel LMS built as a testbed, then hammered with K6 to compare Cache-Aside, Read-Through, Write-Through, and No-Cache on identical workloads. Four strategies behind one interface, three iterations per level, ANOVA and Tukey HSD on the results.
+description: A Moodle-style Laravel LMS benchmark that ran four cache strategies through k6 at up to 2,000 users and found the app was CPU-bound, so caching did not help.
 demo: null
 sourceClient: https://github.com/Fahridanaa/lms
 stack: ["laravel", "php", "mysql", "redis", "nginx", "docker", "k6"]

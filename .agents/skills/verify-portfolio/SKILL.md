@@ -41,7 +41,7 @@ node .agents/skills/verify-portfolio/scripts/serve.mjs status
 node .agents/skills/verify-portfolio/scripts/doctor.mjs
 ```
 
-Read-only, exits 1 on any failure. It checks that the server answers, that eight routes return 200, that the removed `/cv` and lane PDF routes return 404, that the home title is `Fahridana Ahmad Rayyansyah`, that `dist/` is not stale against the sources, and that the served `cv.pdf` is byte-identical to its `dist/` and `public/` copy. Run it first whenever a drive looks wrong. A stale `dist/` is the most common cause.
+Read-only, exits 1 on any failure. It checks that the server answers, that eight routes return 200, that the removed `/cv` and lane PDF routes return 404, that the home title is `Fahridana Ahmad Rayyansyah — Full-stack Developer`, that `dist/` is not stale against the sources, and that the served `cv.pdf` is byte-identical to its `dist/` and `public/` copy. Run it first whenever a drive looks wrong. A stale `dist/` is the most common cause.
 
 ## Drive
 

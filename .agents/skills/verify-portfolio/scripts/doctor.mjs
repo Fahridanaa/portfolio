@@ -19,7 +19,7 @@ const ROUTES = [
   "/sitemap-index.xml",
 ];
 const SOURCES = ["src", "public", "astro.config.mjs", "package.json"];
-const TITLE = "Fahridana Ahmad Rayyansyah";
+const TITLE = "Fahridana Ahmad Rayyansyah — Full-stack Developer";
 
 let failed = 0;
 function report(ok, label, detail) {
