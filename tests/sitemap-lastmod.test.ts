@@ -4,11 +4,12 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSiteContent } from "../src/utils/frontmatter.ts";
 import { sitemapLastmods } from "../src/utils/sitemap-lastmod.ts";
 
 test("sitemapLastmods reads dates from the real site content", () => {
 	const contentDir = fileURLToPath(new URL("../src/content", import.meta.url));
-	const lastmods = sitemapLastmods(contentDir);
+	const lastmods = sitemapLastmods(readSiteContent(contentDir));
 
 	assert.equal(
 		lastmods.get("/blog/good-will-hunting/")?.toISOString(),
@@ -48,7 +49,7 @@ test("sitemapLastmods prefers updated dates and skips drafts", () => {
 			`---\ntitle: Sample\ndate: 2026-03-04\n---\n`
 		);
 
-		const lastmods = sitemapLastmods(root);
+		const lastmods = sitemapLastmods(readSiteContent(root));
 
 		assert.equal(
 			lastmods.get("/blog/post/")?.toISOString(),
