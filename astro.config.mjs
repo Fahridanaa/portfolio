@@ -162,11 +162,6 @@ export default defineConfig({
                 resources: ["'self'", "https://static.cloudflareinsights.com"],
                 hashes: inlineHeadScriptHashes,
             },
-            // Shiki emits inline style attributes; allow them only on
-            // style-src-attr, keeping style-src at 'self' + hashes.
-            styleDirective: {
-                resources: [{ resource: "'unsafe-inline'", kind: "attribute" }],
-            },
         },
     },
 });

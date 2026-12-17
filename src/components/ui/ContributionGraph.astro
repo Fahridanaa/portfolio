@@ -1,4 +1,5 @@
 ---
+import { createHash } from "node:crypto";
 import { CONTRIBUTION_CALENDAR } from "@/data/contributions";
 import {
 	contributionDate,
@@ -10,8 +11,25 @@ import {
 const calendar = CONTRIBUTION_CALENDAR;
 const grid = getContributionGrid(calendar.days);
 const summary = summarizeContributions(calendar.days);
-const dayOrder = new Map(calendar.days.map((day, index) => [day.date, index]));
+// Each cell's delay is generated as CSS instead of an inline style attribute,
+// so the CSP needs no style-src-attr exception. Delay grows across weeks and
+// down each week, one 3ms step per day.
 const dayStaggerMs = 3;
+const dayDelayCss = [
+	...grid.rows.map(
+		(_, weekday) =>
+			`.contribution-table tbody tr:nth-child(${weekday + 1}) { --day-row-delay: ${weekday * dayStaggerMs}ms; }`,
+	),
+	...Array.from(
+		{ length: grid.columns },
+		(_, column) =>
+			`.contribution-table tbody td:nth-child(${column + 2}) { --day-col-delay: ${column * dayStaggerMs * 7}ms; }`,
+	),
+].join("\n");
+// Allow this page's generated <style> via style-src without unsafe-inline.
+Astro.csp?.insertStyleHash(
+	`sha256-${createHash("sha256").update(dayDelayCss).digest("base64")}`,
+);
 const githubUrl = `https://github.com/${calendar.login}`;
 const levels = [0, 1, 2, 3, 4] as const;
 const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -46,6 +64,8 @@ const formatDay = (day: ContributionDay) => {
 	return `${count} on ${date}`;
 };
 ---
+
+<style is:inline set:html={dayDelayCss}></style>
 
 <section
 	aria-labelledby="contributions-title"
@@ -131,7 +151,6 @@ const formatDay = (day: ContributionDay) => {
 							day ? (
 								<td
 									class="contribution-cell"
-									style={`--day-delay: ${(dayOrder.get(day.date) ?? 0) * dayStaggerMs}ms`}
 									data-level={day.level}
 									data-contribution-day
 									data-tooltip={formatDay(day)}
@@ -316,7 +335,10 @@ const formatDay = (day: ContributionDay) => {
 		.contribution-cell
 		.contribution-square {
 		animation: contribution-day-in 360ms cubic-bezier(0.25, 0.9, 0.35, 1)
-			calc(140ms + var(--day-delay, 0ms)) backwards;
+			calc(
+				140ms + var(--day-row-delay, 0ms) + var(--day-col-delay, 0ms)
+			)
+			backwards;
 	}
 
 	.contribution-cell[data-level="1"] .contribution-square,
