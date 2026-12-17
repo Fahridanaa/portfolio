@@ -1,4 +1,6 @@
 // @ts-check
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { defineConfig } from 'astro/config';
 import mdx from "@astrojs/mdx";
 import tailwindcss from '@tailwindcss/vite';
@@ -65,6 +67,18 @@ const wrapTableScrolls = {
     },
 };
 
+// The home head scripts are inlined as classic scripts so they run before
+// first paint without a request. Their exact content is hashed for the CSP.
+const inlineHeadScriptHashes = [
+    "src/scripts/entry-intro.js",
+    "src/scripts/scroll-reveal.js",
+].map((file) => {
+    const digest = createHash("sha256")
+        .update(readFileSync(new URL(`./${file}`, import.meta.url)))
+        .digest("base64");
+    return /** @type {`sha256-${string}`} */ (`sha256-${digest}`);
+});
+
 // https://astro.build/config
 export default defineConfig({
     site: 'https://fahridanaa.my.id',
@@ -106,6 +120,7 @@ export default defineConfig({
             // Keep JavaScript Detections off in Cloudflare instead.
             scriptDirective: {
                 resources: ["'self'", "https://static.cloudflareinsights.com"],
+                hashes: inlineHeadScriptHashes,
             },
             // Shiki emits inline style attributes; allow them only on
             // style-src-attr, keeping style-src at 'self' + hashes.

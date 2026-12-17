@@ -4,8 +4,9 @@ import Navbar from "@/components/ui/nav/Navbar.astro";
 import AmbientBackground from "@/components/ui/AmbientBackground.astro";
 import EntryIntro from "@/components/ui/EntryIntro.astro";
 import ScrollReveal from "@/components/ui/ScrollReveal.astro";
-import entryIntroUrl from "@/scripts/entry-intro.js?url&no-inline";
-import scrollRevealUrl from "@/scripts/scroll-reveal.js?url&no-inline";
+import outfitLatinUrl from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
+import entryIntroCode from "@/scripts/entry-intro.js?raw";
+import scrollRevealCode from "@/scripts/scroll-reveal.js?raw";
 import { BLOG_FEED_TITLE, SITE_DESCRIPTION, SITE_NAME } from "@/data/site";
 import JsonLd from "@/components/ui/JsonLd.astro";
 import type { JsonLd as JsonLdData } from "@/utils/structured-data";
@@ -64,6 +65,13 @@ const isHome = Astro.url.pathname === "/";
 		/>
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#fbfaf2" />
+		<link
+			rel="preload"
+			href={outfitLatinUrl}
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="canonical" href={pageUrl} />
 		<link
@@ -97,8 +105,8 @@ const isHome = Astro.url.pathname === "/";
 		<meta name="generator" content={Astro.generator} />
 		{jsonLd && <JsonLd data={jsonLd} />}
 		<title>{pageTitle}</title>
-		{isHome && <script is:inline src={entryIntroUrl}></script>}
-		{isHome && <script is:inline src={scrollRevealUrl}></script>}
+		{isHome && <script is:inline set:html={entryIntroCode} />}
+		{isHome && <script is:inline set:html={scrollRevealCode} />}
 	</head>
 	<body>
 		<AmbientBackground />
