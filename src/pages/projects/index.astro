@@ -65,26 +65,26 @@ const mergedPrs = (repo: string | null) =>
 				<nav aria-label="Project groups" class="flex flex-wrap gap-2 pt-1">
 					<a
 						href="#personal"
-						aria-label={`Personal projects, ${groups.personal.length}`}
+						aria-label={`${PROJECT_GROUPS.personal.label} ${groups.personal.length} projects`}
 						class="sketch-label gap-1.5 text-xs transition-colors hover:bg-brand-highlighter/80"
 					>
-						{PROJECT_GROUPS.personal.label}
+						{PROJECT_GROUPS.personal.label}{" "}
 						<span class="text-brand-green">{groups.personal.length}</span>
 					</a>
 					<a
 						href="#open-source"
-						aria-label={`Open source, ${groups.openSource.length} projects`}
+						aria-label={`${PROJECT_GROUPS.openSource.label} ${groups.openSource.length} projects`}
 						class="sketch-label gap-1.5 text-xs transition-colors hover:bg-brand-highlighter/80"
 					>
-						{PROJECT_GROUPS.openSource.label}
+						{PROJECT_GROUPS.openSource.label}{" "}
 						<span class="text-brand-green">{groups.openSource.length}</span>
 					</a>
 					<a
 						href="#university"
-						aria-label={`University projects, ${groups.university.length}`}
+						aria-label={`${PROJECT_GROUPS.university.label} ${groups.university.length} projects`}
 						class="sketch-label gap-1.5 text-xs transition-colors hover:bg-brand-highlighter/80"
 					>
-						{PROJECT_GROUPS.university.label}
+						{PROJECT_GROUPS.university.label}{" "}
 						<span class="text-brand-green">{groups.university.length}</span>
 					</a>
 				</nav>
