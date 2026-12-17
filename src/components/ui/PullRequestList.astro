@@ -55,11 +55,12 @@ const mergedDateFormat = new Intl.DateTimeFormat("en-US", {
 								<span class="text-brand-green">+{pr.additions}</span>
 								<span class="text-brand-graphite">−{pr.deletions}</span>
 								<span class="ml-auto text-brand-graphite transition-colors group-hover:text-brand-green">
-									view pr ↗
+									view pr <span aria-hidden="true">↗</span>
 								</span>
 							</span>
 						</span>
 					)}
+					<span class="sr-only">(opens in a new tab)</span>
 				</a>
 			</li>
 		))

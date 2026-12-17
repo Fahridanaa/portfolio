@@ -44,7 +44,13 @@ const newTabLinks = {
             const href = node.properties?.href;
             if (typeof href !== 'string' || !href || href.startsWith('#')) return;
             ctx.setProperty(node, 'target', '_blank');
-            ctx.setProperty(node, 'rel', 'noopener');
+            ctx.setProperty(node, 'rel', 'noopener noreferrer');
+            ctx.appendChild(node, {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['sr-only'] },
+                children: [{ type: 'text', value: '(opens in a new tab)' }],
+            });
         },
     },
 };

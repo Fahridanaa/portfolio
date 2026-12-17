@@ -55,4 +55,5 @@ const { href, icon, text, isNewTab = true } = Astro.props;
     )
   }
   <span class="break-words text-center leading-tight">{text}</span>
+  {isNewTab && <span class="sr-only">(opens in a new tab)</span>}
 </a>
