@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import ProjectLayout from "@/layouts/ProjectLayout.astro";
+import ArticleImage from "@/components/ui/ArticleImage.astro";
 
 export async function getStaticPaths() {
 	const postEntries = await getCollection("projects");
@@ -19,5 +20,5 @@ const { Content } = await render(entry);
 ---
 
 <ProjectLayout frontmatter={entry.data} slug={entry.id}>
-	<Content />
+	<Content components={{ img: ArticleImage }} />
 </ProjectLayout>
