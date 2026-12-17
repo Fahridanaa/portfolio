@@ -9,6 +9,8 @@ import ReadingFooter from "@/components/ui/ReadingFooter.astro";
 import ProjectPullRequests from "@/components/ui/ProjectPullRequests.astro";
 import { formatBlogDate } from "@/utils/blog";
 import { ogImageVersion } from "@/utils/og";
+import { projectJsonLd } from "@/utils/structured-data";
+import { SITE_NAME } from "@/data/site";
 
 export type Props = {
 	frontmatter: ProjectMeta;
@@ -36,6 +38,10 @@ const proseClass =
 	imageAlt={`Text preview for ${frontmatter.title}`}
 	hideNavbar
 	ownMain
+	jsonLd={projectJsonLd(
+		{ id: slug, data: frontmatter },
+		{ site: Astro.site ?? Astro.url, authorName: SITE_NAME }
+	)}
 >
 	<div
 		class="notebook-sheet notebook-sheet-plain mx-auto min-h-dvh w-full overflow-clip px-5 sm:px-8 lg:px-12"

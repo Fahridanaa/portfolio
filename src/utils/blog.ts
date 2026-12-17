@@ -1,5 +1,8 @@
 import type { CollectionEntry } from "astro:content";
 import { byNewestDate } from "@/utils/sort";
+import { tagSlug } from "@/utils/tag-slug";
+
+export { tagSlug };
 
 export type BlogEntry = CollectionEntry<"blog">;
 
@@ -11,10 +14,6 @@ export const STICKY_NOTE_CLASSES = [
 	"sticky-note-pink-center",
 	"sticky-note-yellow-right",
 ];
-
-export function tagSlug(tag: string) {
-	return tag.trim().toLowerCase().replace(/^#/, "").replace(/\s+/g, "-");
-}
 
 export function normalizeTag(tag: string) {
 	return `#${tagSlug(tag)}`;

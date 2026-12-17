@@ -11,6 +11,11 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { collectBlogTags, isTagIndexable } from './src/utils/blog';
+import { sitemapLastmods } from './src/utils/sitemap-lastmod.ts';
+
+const lastmods = sitemapLastmods(
+    fileURLToPath(new URL('./src/content', import.meta.url))
+);
 
 const blogDir = fileURLToPath(new URL('./src/content/blog/', import.meta.url));
 
@@ -187,6 +192,10 @@ export default defineConfig({
         mdx(),
         sitemap({
             filter: (page) => !isThinTagPage(page),
+            serialize(item) {
+                const lastmod = lastmods.get(new URL(item.url).pathname);
+                return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;
+            },
         }),
         htmlOnlySpeculationRules,
     ],
