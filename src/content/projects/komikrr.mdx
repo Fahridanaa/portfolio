@@ -13,11 +13,11 @@ import demoPoster from "@/assets/projects/komikrr/demo-poster.webp";
 
 I learn a framework best by shipping something real. Komikrr was that project: a comic reader with its own data pipeline, not another tutorial.
 
-### The problem
+## The problem
 
 I wanted to take SvelteKit past the tutorial stage. A reader gave me the pieces a real app needs: server routes, a database, long lists, and a lot of images. The source site is rate-limited, so the ingestion could not be a tight loop.
 
-### What I built
+## What I built
 
 Komikrr is a SvelteKit 2 app on Svelte 5. The home page has a featured carousel, a popular row, and a latest-updates grid. Genre pages group the library, the comic page carries the metadata and chapter list, and the reader renders a chapter as one vertical strip with previous and next links.
 
@@ -34,6 +34,6 @@ The data comes from a second repo, `comic_scraper_api`. It takes a Komikcast tit
 
 The SvelteKit side reads the comic rows from PostgreSQL with Drizzle and asks Cloudinary for the chapter folders and page images. The reader never touches Komikcast.
 
-### The result
+## The result
 
 The result is a reader that works end to end. One scraper run fills PostgreSQL and Cloudinary, and the app serves the library from there. A new series is a rerun, not a code change.

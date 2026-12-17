@@ -15,7 +15,7 @@ Leafolyze came out of a 5th semester Problem Based Learning assignment. Group 4,
 
 I owned mobile engineering. A teammate owned the Laravel API. The two of us kept the contract tight enough that the app and the server moved on separate schedules.
 
-### Detection runs on the device
+## Detection runs on the device
 
 The interpreter loads from the app bundle, so there is no round trip to a server and it still works in a field with weak signal.
 
@@ -27,13 +27,13 @@ The interpreter loads from the app bundle, so there is no round trip to a server
 
 One honest detail from this project. "Healthy" is a class in the same head as the diseases, so the model has to learn absence as a label. It mostly held up, but a badly lit leaf could pull a low-confidence disease score out of it.
 
-### App structure
+## App structure
 
 BLoC carries state, one bloc per concern. `detection`, `history`, `article`, `product`, `shop`, `auth`, and `profile` each own their own events and states, and GoRouter handles navigation and the auth redirect.
 
 Around the classifier the app has a disease library, per-user detection history, and a marketplace where shops list products mapped to a specific disease.
 
-### The API
+## The API
 
 The Laravel service stores users, detections, diseases, articles, and shop products, with token auth behind the authenticated routes. Filament gives the team an admin panel for articles and products without anyone writing an admin view by hand.
 

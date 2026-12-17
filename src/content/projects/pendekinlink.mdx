@@ -13,7 +13,7 @@ Pendekinlink is a URL shortener. I built it to test how small a web app can be w
 
 The repo is a pnpm monorepo. `apps/api` is the service, `apps/web` is the interface, and `packages/db` owns the Drizzle schema both sides share.
 
-### The API
+## The API
 
 Hono on Node, with each request going through a small stack.
 
@@ -25,13 +25,13 @@ Hono on Node, with each request going through a small stack.
 
 The data model is deliberately thin. A shortlink is a code, a target URL, a click count, and a creation time. The click count is the only thing that changes after creation, and that turned out to be the interesting part. A naive increment takes a row lock on every redirect, so a hot link serialises. Redis absorbs that counter and the database catches up.
 
-### The front end
+## The front end
 
 Vite, Tailwind 4, HTMX, and Alpine.js. HTMX handles the form posts and swaps the result into the page. Alpine covers the few things that genuinely need local state, like copying a link and showing the confirmation.
 
 There is no client-side router and no client-side data layer. The page arrives rendered, and the browser gets one small script. For a CRUD tool this size, that is the whole architecture.
 
-### Deployment
+## Deployment
 
 GitHub Actions builds both apps, copies a compose file to a VPS over SSH, and brings the containers up there. Nginx terminates TLS in front.
 
