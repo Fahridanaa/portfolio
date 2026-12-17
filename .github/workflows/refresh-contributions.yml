@@ -32,9 +32,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run contributions:refresh
 
+      - run: npm run build
+
       - run: npm test
 
-      - run: npm run build
+      - run: npm run test:built
 
       - name: Detect changes
         id: changes

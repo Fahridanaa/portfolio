@@ -34,9 +34,11 @@ jobs:
           node --experimental-strip-types scripts/refresh-open-source.mjs
           --body-file "$RUNNER_TEMP/pull-request.md"
 
+      - run: npm run build
+
       - run: npm test
 
-      - run: npm run build
+      - run: npm run test:built
 
       - name: Detect changes
         id: changes
